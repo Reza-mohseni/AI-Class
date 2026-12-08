@@ -1,0 +1,54 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+
+data = {
+    "Attendance": [90, 80, 60, 95, 85, 70, 100, 80, 90, 75, 85, 95],
+    "Homework":   [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1],
+    "Project":    [1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1],
+    "Exam":       [18, 15, 16, 14, 17, 12, 19, 8, 9, 10, 14, 7],
+    "Result":     [1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0]
+}
+
+df = pd.DataFrame(data)
+
+X = df[["Attendance", "Homework", "Project", "Exam"]]
+y = df["Result"]
+
+model = DecisionTreeClassifier(
+    criterion="entropy",
+    random_state=42
+)
+
+model.fit(X, y)
+
+attendance = float(input("Attendance (0-100): "))
+homework = int(input("Homework (1=Yes, 0=No): "))
+project = int(input("Project (1=Yes, 0=No): "))
+exam = float(input("Exam grade (0-20): "))
+
+student = pd.DataFrame(
+    [[attendance, homework, project, exam]],
+    columns=X.columns
+)
+
+prediction = model.predict(student)
+
+if prediction[0] == 1:
+    print("Result: Passed")
+else:
+    print("Result: Failed")
+
+plt.figure(figsize=(16, 9))
+
+plot_tree(
+    model,
+    feature_names=X.columns.tolist(),
+    class_names=["Failed", "Passed"],
+    filled=True,
+    rounded=True,
+    fontsize=10
+)
+
+plt.title("AI Laboratory - Decision Tree")
+plt.show()
